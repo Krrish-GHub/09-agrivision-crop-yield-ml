@@ -1,5 +1,10 @@
 # 09 — AgriVision: Precision Crop Yield Forecaster
 
+## Preview
+
+![09-agrivision-crop-yield-ml preview](assets/preview.png)
+
+
 **Domain:** AgriTech & Climate  
 **ML Approach:** Gradient Boosted Regression Stumps (L2 loss) trained from scratch on soil NPK, pH, rainfall, and temperature.
 

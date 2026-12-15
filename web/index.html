@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriVision — Gradient Boosted Yield ML</title>
+  <style>
+    :root { --bg: #0b1120; --card: #111827; --border: #1f2937; --text: #f8fafc; --muted: #94a3b8; --accent: #4ade80; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    .sub { color: var(--muted); margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    label { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+    input[type=range] { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>AgriVision — Precision Crop Yield Forecaster</h1>
+    <div class="sub">Gradient Boosted Regression Stumps (L2 Loss) + Agronomy Advisor</div>
+    <div class="grid">
+      <div class="card">
+        <label>Nitrogen (kg/ha) <span id="nV">85</span></label>
+        <input id="n" type="range" min="20" max="140" value="85" oninput="update()" />
+        <label>Phosphorus (kg/ha) <span id="pV">55</span></label>
+        <input id="p" type="range" min="15" max="95" value="55" oninput="update()" />
+        <label>Potassium (kg/ha) <span id="kV">50</span></label>
+        <input id="k" type="range" min="15" max="95" value="50" oninput="update()" />
+        <label>Soil pH <span id="phV">6.5</span></label>
+        <input id="ph" type="range" min="4.8" max="8.2" step="0.1" value="6.5" oninput="update()" />
+        <label>Rainfall (mm) <span id="rV">650</span></label>
+        <input id="r" type="range" min="200" max="1100" step="10" value="650" oninput="update()" />
+        <label>Temperature (°C) <span id="tV">24</span></label>
+        <input id="t" type="range" min="12" max="36" value="24" oninput="update()" />
+      </div>
+      <div class="card">
+        <div style="color:#94a3b8;font-size:.8rem;">FORECASTED CROP YIELD</div>
+        <div id="yieldVal" style="font-size:2.4rem;font-weight:800;color:#4ade80;margin:8px 0;">—</div>
+        <div style="color:#94a3b8;font-size:.8rem;margin-top:16px;">AGRONOMY RECOMMENDATIONS</div>
+        <ul id="advice" style="padding-left:18px;line-height:1.6;"></ul>
+      </div>
+    </div>
+  </div>
+  <script>
+    async function update() {
+      const payload = {
+        nitrogen: Number(document.getElementById('n').value),
+        phosphorus: Number(document.getElementById('p').value),
+        potassium: Number(document.getElementById('k').value),
+        ph: Number(document.getElementById('ph').value),
+        rainfall_mm: Number(document.getElementById('r').value),
+        temp_c: Number(document.getElementById('t').value),
+      };
+      document.getElementById('nV').textContent = payload.nitrogen;
+      document.getElementById('pV').textContent = payload.phosphorus;
+      document.getElementById('kV').textContent = payload.potassium;
+      document.getElementById('phV').textContent = payload.ph;
+      document.getElementById('rV').textContent = payload.rainfall_mm;
+      document.getElementById('tV').textContent = payload.temp_c;
+      const res = await fetch('/api/predict', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      const d = await res.json();
+      document.getElementById('yieldVal').textContent = d.predicted_yield_t_ha + ' t/ha';
+      document.getElementById('advice').innerHTML = d.advice.map(a => `<li>${a}</li>`).join('');
+    }
+    update();
+  </script>
+</body>
+</html>

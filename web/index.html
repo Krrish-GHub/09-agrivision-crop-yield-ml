@@ -5,43 +5,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AgriVision — Gradient Boosted Yield ML</title>
   <style>
-    :root { --bg: #0b1120; --card: #111827; --border: #1f2937; --text: #f8fafc; --muted: #94a3b8; --accent: #4ade80; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
-    .wrap { max-width: 920px; margin: 0 auto; }
-    h1 { margin: 0 0 4px; font-size: 1.5rem; }
-    .sub { color: var(--muted); margin-bottom: 18px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    label { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
-    input[type=range] { width: 100%; }
+    :root {
+      color-scheme: dark;
+      --canvas: oklch(0.145 0.008 150);
+      --surface: oklch(0.185 0.010 150);
+      --well: oklch(0.120 0.006 150);
+      --border: oklch(0.295 0.012 150);
+      --text: oklch(0.955 0.004 150);
+      --text-muted: oklch(0.735 0.010 150);
+      --accent: oklch(0.720 0.155 150);
+      --ease-press: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--canvas); color: var(--text); padding: 1.5rem; line-height: 1.5; }
+    .wrap { max-width: 58rem; margin: 0 auto; }
+    h1 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .sub { color: var(--text-muted); font-size: 0.9375rem; margin: 0.25rem 0 1.25rem; max-width: 65ch; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    @media (max-width: 45rem) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.125rem; }
+    label { display: flex; justify-content: space-between; font-size: 0.875rem; color: var(--text-muted); margin-top: 0.5rem; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--accent); }
+    input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    ul { padding-left: 1.25rem; line-height: 1.6; max-width: 65ch; }
+    @media (prefers-reduced-motion: reduce) {
+      input[type="range"] { transition: none; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>AgriVision — Precision Crop Yield Forecaster</h1>
-    <div class="sub">Gradient Boosted Regression Stumps (L2 Loss) + Agronomy Advisor</div>
+    <p class="sub">Gradient Boosted Regression Stumps (L2 loss) with live agronomy recommendations.</p>
     <div class="grid">
       <div class="card">
-        <label>Nitrogen (kg/ha) <span id="nV">85</span></label>
+        <label for="n">Nitrogen (kg/ha) <span id="nV">85</span></label>
         <input id="n" type="range" min="20" max="140" value="85" oninput="update()" />
-        <label>Phosphorus (kg/ha) <span id="pV">55</span></label>
+        <label for="p">Phosphorus (kg/ha) <span id="pV">55</span></label>
         <input id="p" type="range" min="15" max="95" value="55" oninput="update()" />
-        <label>Potassium (kg/ha) <span id="kV">50</span></label>
+        <label for="k">Potassium (kg/ha) <span id="kV">50</span></label>
         <input id="k" type="range" min="15" max="95" value="50" oninput="update()" />
-        <label>Soil pH <span id="phV">6.5</span></label>
+        <label for="ph">Soil pH <span id="phV">6.5</span></label>
         <input id="ph" type="range" min="4.8" max="8.2" step="0.1" value="6.5" oninput="update()" />
-        <label>Rainfall (mm) <span id="rV">650</span></label>
+        <label for="r">Rainfall (mm) <span id="rV">650</span></label>
         <input id="r" type="range" min="200" max="1100" step="10" value="650" oninput="update()" />
-        <label>Temperature (°C) <span id="tV">24</span></label>
+        <label for="t">Temperature (°C) <span id="tV">24</span></label>
         <input id="t" type="range" min="12" max="36" value="24" oninput="update()" />
       </div>
       <div class="card">
-        <div style="color:#94a3b8;font-size:.8rem;">FORECASTED CROP YIELD</div>
-        <div id="yieldVal" style="font-size:2.4rem;font-weight:800;color:#4ade80;margin:8px 0;">—</div>
-        <div style="color:#94a3b8;font-size:.8rem;margin-top:16px;">AGRONOMY RECOMMENDATIONS</div>
-        <ul id="advice" style="padding-left:18px;line-height:1.6;"></ul>
+        <div style="color:var(--text-muted);font-size:0.8125rem;font-weight:500;">Forecasted Crop Yield</div>
+        <div id="yieldVal" style="font-size:2.25rem;font-weight:800;color:var(--accent);margin:0.5rem 0;font-variant-numeric:tabular-nums;" aria-live="polite">—</div>
+        <div style="color:var(--text-muted);font-size:0.8125rem;font-weight:500;margin-top:1rem;">Agronomy Recommendations</div>
+        <ul id="advice"></ul>
       </div>
     </div>
   </div>
@@ -58,10 +73,10 @@
       document.getElementById('nV').textContent = payload.nitrogen;
       document.getElementById('pV').textContent = payload.phosphorus;
       document.getElementById('kV').textContent = payload.potassium;
-      document.getElementById('phV').textContent = payload.ph;
+      document.getElementById('phV').textContent = payload.ph.toFixed(1);
       document.getElementById('rV').textContent = payload.rainfall_mm;
       document.getElementById('tV').textContent = payload.temp_c;
-      const res = await fetch('/api/predict', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      const res = await fetch('/api/predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const d = await res.json();
       document.getElementById('yieldVal').textContent = d.predicted_yield_t_ha + ' t/ha';
       document.getElementById('advice').innerHTML = d.advice.map(a => `<li>${a}</li>`).join('');
